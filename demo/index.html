@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#FAFAF7">
+<title>Los Cortesanos · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --paper-50:#FAFAF7;--paper-100:#F4F3EE;--paper-200:#ECEAE2;--paper-300:#D9D6CB;
+    --ink-900:#111111;--ink-800:#1A1A1A;--ink-700:#2A2A2A;--ink-500:#6B6B6B;--ink-300:#B5B5B5;
+    --wine:#5B1A1A;--gold:#B8985A;
+    --ok:#1F7A4D;--warn:#B07A00;--danger:#B23A2A;
+    --shadow-card:0 1px 2px rgba(10,10,10,.04),0 1px 1px rgba(10,10,10,.02);
+    --shadow-soft:0 8px 24px -8px rgba(10,10,10,.12);
+  }
+  html,body{background:var(--paper-50);color:var(--ink-900);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  body{max-width:430px;margin:0 auto;padding-bottom:80px;position:relative}
+  .display{font-family:"Fraunces",Georgia,serif;font-weight:500}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+
+  /* Header */
+  header{padding:14px 20px 12px;background:var(--paper-50);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--paper-200)}
+  .header-top{display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand-mark{width:36px;height:36px;border-radius:12px;background:var(--ink-900);display:grid;place-items:center;color:var(--paper-50)}
+  .brand-name{font-size:15px;line-height:1.1}
+  .brand-sub{font-size:11px;color:var(--ink-500);line-height:1.1}
+  .icon-btn{padding:8px;color:var(--ink-500);border-radius:10px}
+  .icon-btn:hover{background:var(--paper-100)}
+
+  /* Branch selector */
+  .branch-seg{margin-top:12px;width:100%;padding:4px;background:var(--paper-100);border-radius:999px;display:flex}
+  .branch-seg button{flex:1;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-700);transition:.2s}
+  .branch-seg button.active{background:var(--ink-900);color:var(--paper-50);box-shadow:var(--shadow-soft)}
+
+  /* Action buttons */
+  .actions{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:12px 20px;font-weight:500;transition:.15s;font-size:14px;user-select:none}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--ink-900);color:var(--paper-50)}
+  .btn-primary:hover{background:var(--ink-800)}
+  .btn-secondary{background:var(--paper-100);color:var(--ink-900)}
+  .btn-secondary:hover{background:var(--paper-200)}
+  .btn-ghost{background:transparent;color:var(--ink-900)}
+  .btn-ghost:hover{background:var(--paper-100)}
+  .btn-danger{background:var(--danger);color:var(--paper-50)}
+  .btn-danger:hover{opacity:.92}
+
+  /* Stats */
+  .stats{padding:0 20px;margin-top:14px}
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:#fff;border:1px solid var(--paper-200);box-shadow:var(--shadow-card);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;animation:rise .25s ease-out}
+  .stat-ic{width:36px;height:36px;border-radius:12px;background:var(--paper-100);color:var(--ink-700);display:grid;place-items:center;flex-shrink:0}
+  .stat-ic.warn{background:rgba(176,122,0,.1);color:var(--warn)}
+  .stat-ic.danger{background:rgba(178,58,42,.1);color:var(--danger)}
+  .stat-label{font-size:11px;color:var(--ink-500);line-height:1.1}
+  .stat-value{font-family:"Fraunces",Georgia,serif;font-size:20px;line-height:1.15;font-weight:500;margin-top:2px}
+
+  /* Search */
+  .search{padding:0 20px;margin-top:14px}
+  .search-wrap{position:relative}
+  .search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-500)}
+  .search input{width:100%;border-radius:14px;background:var(--paper-100);border:1px solid transparent;padding:12px 16px 12px 42px;font-size:15px;outline:none;transition:.15s;font:inherit}
+  .search input::placeholder{color:var(--ink-500)}
+  .search input:focus{background:#fff;border-color:var(--ink-300)}
+  .search-tip{font-size:11px;color:var(--ink-500);margin-top:4px;padding-left:4px}
+
+  /* Product list */
+  .list{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px}
+  .product{background:#fff;border:1px solid var(--paper-200);box-shadow:var(--shadow-card);border-radius:18px;padding:16px;animation:rise .25s ease-out}
+  .product-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .product-name{font-family:"Fraunces",Georgia,serif;font-size:17px;font-weight:500;line-height:1.15}
+  .product-meta{font-size:11px;color:var(--ink-500);margin-top:3px}
+  .chip{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:500;white-space:nowrap}
+  .chip.ok{background:rgba(31,122,77,.1);color:var(--ok)}
+  .chip.warn{background:rgba(176,122,0,.1);color:var(--warn)}
+  .chip.danger{background:rgba(178,58,42,.1);color:var(--danger)}
+  .product-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:12px}
+  .ps-cell{background:var(--paper-100);border-radius:12px;padding:8px 4px;text-align:center}
+  .ps-label{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-500)}
+  .ps-value{font-family:"Fraunces",Georgia,serif;font-size:18px;font-weight:500;margin-top:2px;line-height:1}
+  .product-upc{font-size:11px;color:var(--ink-500);margin-top:4px}
+  .product-actions{display:flex;gap:6px;margin-top:12px}
+  .product-actions .btn{flex:1;padding:10px;font-size:13px}
+  .product-actions-2{display:flex;gap:6px;margin-top:6px}
+  .product-actions-2 .btn{flex:1;padding:8px;font-size:12px}
+
+  /* Bottom nav */
+  nav.bottom{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:0 auto;background:rgba(250,250,247,.95);backdrop-filter:blur(8px);border-top:1px solid var(--paper-200);z-index:40}
+  nav.bottom ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr)}
+  nav.bottom li button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;padding:8px 0 10px;font-size:10px;color:var(--ink-500);gap:3px}
+  nav.bottom li button.active{color:var(--ink-900)}
+  nav.bottom li button:hover{background:var(--paper-100)}
+
+  /* Modal */
+  .scrim{position:fixed;inset:0;background:rgba(17,17,17,.4);z-index:60;display:none;align-items:flex-end;justify-content:center;animation:fade .2s ease-out}
+  .scrim.open{display:flex}
+  @media(min-width:430px){.scrim{align-items:center}}
+  .sheet{background:var(--paper-50);width:100%;max-width:430px;border-radius:24px 24px 0 0;padding:20px 20px 32px;box-shadow:var(--shadow-soft);animation:slide .25s ease-out}
+  @media(min-width:430px){.sheet{border-radius:24px}}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .sheet-title{font-family:"Fraunces",Georgia,serif;font-size:20px;font-weight:500}
+  .sheet-sub{font-size:13px;color:var(--ink-700);margin-bottom:2px}
+  .sheet-sub2{font-size:11px;color:var(--ink-500);margin-bottom:14px}
+  .label{font-size:13px;font-weight:500;color:var(--ink-700)}
+  .input,select.input,textarea.input{width:100%;border-radius:14px;background:var(--paper-100);border:1px solid transparent;padding:12px 16px;font-size:15px;outline:none;font:inherit;color:var(--ink-900);margin-top:4px;transition:.15s}
+  .input:focus{background:#fff;border-color:var(--ink-300)}
+  textarea.input{min-height:64px;resize:vertical}
+  select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%236B6B6B' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:42px}
+
+  /* Unit toggle */
+  .unit-seg{margin-top:4px;padding:4px;background:var(--paper-100);border-radius:999px;display:flex}
+  .unit-seg button{flex:1;padding:8px;border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-700);transition:.2s}
+  .unit-seg button.active{background:var(--ink-900);color:var(--paper-50)}
+
+  /* Counter */
+  .counter{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .counter button{padding:0 18px;height:48px;border-radius:14px;background:var(--paper-100);font-size:24px;font-weight:500;color:var(--ink-900)}
+  .counter button:hover{background:var(--paper-200)}
+  .counter input{flex:1;height:48px;text-align:center;font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:500;border-radius:14px;background:var(--paper-100);border:1px solid transparent;outline:none}
+  .counter input:focus{background:#fff;border-color:var(--ink-300)}
+  .counter-hint{font-size:11px;color:var(--ink-500);margin-top:6px}
+
+  .form-row{margin-top:16px}
+
+  /* Toast */
+  .toast{position:fixed;top:24px;left:50%;transform:translateX(-50%);background:var(--ink-900);color:var(--paper-50);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:500;z-index:100;display:none;animation:fade .2s ease-out;box-shadow:var(--shadow-soft)}
+  .toast.success{background:var(--ok)}
+  .toast.error{background:var(--danger)}
+  .toast.open{display:block}
+
+  /* Scanner screen */
+  .scanner-screen{padding:16px 20px}
+  .scanner-title{font-family:"Fraunces",Georgia,serif;font-size:24px;font-weight:500}
+  .scanner-sub{font-size:13px;color:var(--ink-500);margin-top:2px}
+  .scanner-frame{margin-top:16px;aspect-ratio:3/4;background:#0a0a0a;border-radius:18px;overflow:hidden;position:relative;display:grid;place-items:center;color:var(--paper-50)}
+  .scanner-mask{position:absolute;width:75%;height:50%;border:2px solid rgba(255,255,255,.85);border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.25)}
+  .scanner-line{position:absolute;width:60%;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);animation:scan 2.2s ease-in-out infinite}
+  .scanner-hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.8)}
+  .scanner-action{margin-top:14px}
+
+  /* Historial */
+  .hist-screen{padding:16px 20px}
+  .hist-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .hist-search{margin-top:8px}
+  .hist-list{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+  .hist-item{background:#fff;border:1px solid var(--paper-200);box-shadow:var(--shadow-card);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start;animation:rise .25s ease-out}
+  .hist-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex-shrink:0}
+  .hist-ic.suma{background:rgba(31,122,77,.1);color:var(--ok)}
+  .hist-ic.resta{background:rgba(178,58,42,.1);color:var(--danger)}
+  .hist-ic.import{background:rgba(91,26,26,.1);color:var(--wine)}
+  .hist-ic.ajuste{background:var(--paper-200);color:var(--ink-700)}
+  .hist-prod{font-size:14px;font-weight:500;line-height:1.2}
+  .hist-meta{font-size:11px;color:var(--ink-500);margin-top:2px}
+  .hist-detail{font-size:12px;margin-top:4px}
+  .hist-detail strong{font-weight:500}
+
+  /* Login screen */
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--paper-50)}
+  .login-card{width:100%;max-width:340px}
+  .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:36px}
+  .login-mark{width:48px;height:48px;border-radius:16px;background:var(--ink-900);display:grid;place-items:center;color:var(--paper-50)}
+  .login-title{font-family:"Fraunces",Georgia,serif;font-size:22px;line-height:1}
+  .login-sub{font-size:13px;color:var(--ink-500);margin-top:2px}
+  .login-form{background:#fff;border:1px solid var(--paper-200);box-shadow:var(--shadow-card);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:14px}
+  .login-foot{font-size:11px;color:var(--ink-500);text-align:center;margin-top:20px}
+
+  /* Hidden screens */
+  .screen{display:none}
+  .screen.active{display:block}
+
+  /* Animations */
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @keyframes scan{0%,100%{top:25%}50%{top:73%}}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+  /* Demo banner */
+  .demo-banner{background:var(--wine);color:var(--paper-50);padding:6px 12px;font-size:11px;text-align:center;font-weight:500;letter-spacing:.02em}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">DEMO · datos de ejemplo</div>
+
+<!-- LOGIN -->
+<div class="screen" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="login-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5V3H7v7a5 5 0 0 0 5 5Z"/></svg></div>
+        <div>
+          <div class="login-title">Los Cortesanos</div>
+          <div class="login-sub">Gestión de stock</div>
+        </div>
+      </div>
+      <form class="login-form" onsubmit="event.preventDefault();entrar()">
+        <div>
+          <div class="label">Email</div>
+          <input class="input" type="email" value="miranda@loscortesanos.com" autocomplete="off">
+        </div>
+        <div>
+          <div class="label">Contraseña</div>
+          <input class="input" type="password" value="••••••••" autocomplete="off">
+        </div>
+        <button class="btn btn-primary" type="submit" style="margin-top:6px">Ingresar</button>
+      </form>
+      <div class="login-foot">Acceso sólo para personal autorizado.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen active" id="screen-dashboard">
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8"/><path d="M7 10h10"/><path d="M12 15v7"/><path d="M12 15a5 5 0 0 0 5-5V3H7v7a5 5 0 0 0 5 5Z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name display">Gestión de Stock</div>
+        <div class="brand-sub">Los Cortesanos</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="cerrarSesion()" aria-label="Salir">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
+  </div>
+
+  <div class="branch-seg">
+    <button id="b-esperanza" class="active" onclick="cambiarSucursal('esperanza')">Esperanza</button>
+    <button id="b-rafaela" onclick="cambiarSucursal('rafaela')">Rafaela</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="irA('scanner')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      Escanear
+    </button>
+    <button class="btn btn-secondary" onclick="toast('En la app real: pantalla de nuevo producto')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nuevo producto
+    </button>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stats-grid" id="stats-grid"></div>
+</section>
+
+<section class="search">
+  <div class="search-wrap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="search" type="search" placeholder="Buscar por nombre, SKU, marca, código..." oninput="renderList()">
+  </div>
+  <div class="search-tip">Tip: usá "Escanear" para encontrar productos por código.</div>
+</section>
+
+<section class="list" id="list"></section>
+</div>
+
+<!-- SCANNER -->
+<div class="screen" id="screen-scanner">
+  <div class="scanner-screen">
+    <div class="scanner-title">Escanear producto</div>
+    <div class="scanner-sub">Apuntá la cámara al código de barra o QR.</div>
+
+    <div class="scanner-frame">
+      <div style="text-align:center;padding:0 24px">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.6"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="6" x2="6" y2="18"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="14" y1="6" x2="14" y2="18"/><line x1="18" y1="6" x2="18" y2="18"/></svg>
+        <div style="margin-top:10px;font-size:13px;opacity:.7;animation:pulse 1.6s ease-in-out infinite">En la app real, acá se abre la cámara del celular</div>
+      </div>
+      <div class="scanner-mask"></div>
+      <div class="scanner-line"></div>
+      <div class="scanner-hint">Buscando código...</div>
+    </div>
+
+    <div class="scanner-action">
+      <button class="btn btn-primary" style="width:100%" onclick="simularEscaneo()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Simular escaneo (Jägermeister)
+      </button>
+      <button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="irA('dashboard')">Volver al stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORIAL -->
+<div class="screen" id="screen-historial">
+  <div class="hist-screen">
+    <div class="scanner-title">Historial</div>
+    <div class="scanner-sub">Todos los movimientos registrados.</div>
+
+    <div class="hist-filters">
+      <select class="input"><option>Todas las sucursales</option><option>Esperanza</option><option>Rafaela</option></select>
+      <select class="input"><option>Todos los movimientos</option><option>Sumas</option><option>Restas</option><option>Importaciones</option></select>
+    </div>
+    <input class="input hist-search" placeholder="Buscar por producto o usuario...">
+
+    <div class="hist-list" id="hist-list"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom">
+  <ul>
+    <li><button id="n-dashboard" class="active" onclick="irA('dashboard')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Stock</button></li>
+    <li><button id="n-scanner" onclick="irA('scanner')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      Escanear</button></li>
+    <li><button id="n-historial" onclick="irA('historial')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+      Historial</button></li>
+    <li><button onclick="toast('En la app real: configuración')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Ajustes</button></li>
+  </ul>
+</nav>
+
+<!-- MOVEMENT MODAL -->
+<div class="scrim" id="scrim" onclick="if(event.target===this)cerrarModal()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="modal-title">Sumar stock</div>
+      <button class="icon-btn" onclick="cerrarModal()" aria-label="Cerrar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="sheet-sub" id="modal-prod"></div>
+    <div class="sheet-sub2" id="modal-suc"></div>
+
+    <div class="unit-seg">
+      <button class="active" id="u-botella" onclick="elegirUnidad('botella')">Botellas</button>
+      <button id="u-caja" onclick="elegirUnidad('caja')">Cajas cerradas</button>
+    </div>
+
+    <div class="form-row">
+      <div class="label">Cantidad</div>
+      <div class="counter">
+        <button onclick="cant(-1)">−</button>
+        <input id="cantidad" type="number" min="1" value="1" oninput="actualizarHint()">
+        <button onclick="cant(1)">+</button>
+      </div>
+      <div class="counter-hint" id="cant-hint"></div>
+    </div>
+
+    <div class="form-row">
+      <div class="label">Motivo</div>
+      <select class="input" id="motivo"></select>
+    </div>
+
+    <div class="form-row">
+      <div class="label">Observación (opcional)</div>
+      <textarea class="input" placeholder="Notas..."></textarea>
+    </div>
+
+    <button class="btn" id="confirm-btn" style="width:100%;margin-top:18px" onclick="confirmarMov()">Confirmar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === DATA ===
+const stocks = {
+  esperanza: [
+    {id:1, nombre:'Malbec Reserva 750cc', sku:'MR-750', marca:'Bodega Norte', cat:'Vino tinto', bot:18, caj:4, upc:6, min:6},
+    {id:2, nombre:'Jägermeister 700cc', sku:'JAG-700', marca:'Jägermeister', cat:'Licor', bot:3, caj:0, upc:6, min:6, codigo:'4067700004263'},
+    {id:3, nombre:'Cinzano Rosso 950cc', sku:'CIN-950', marca:'Cinzano', cat:'Vermouth', bot:0, caj:0, upc:6, min:6},
+    {id:4, nombre:'Chandon Extra Brut 750cc', sku:'CHA-EB', marca:'Chandon', cat:'Espumante', bot:24, caj:6, upc:6, min:6},
+    {id:5, nombre:'Fernet Branca 750ml', sku:'FER-750', marca:'Branca', cat:'Licor', bot:12, caj:3, upc:6, min:6},
+    {id:6, nombre:'Cabernet Sauvignon 750cc', sku:'CAB-750', marca:'Bodega Norte', cat:'Vino tinto', bot:30, caj:8, upc:6, min:12},
+    {id:7, nombre:'Gancia Americano 950ml', sku:'GAN-950', marca:'Gancia', cat:'Vermouth', bot:9, caj:2, upc:6, min:12},
+    {id:8, nombre:'Campari 750ml', sku:'CAM-750', marca:'Campari', cat:'Aperitivo', bot:16, caj:4, upc:6, min:6},
+  ],
+  rafaela: [
+    {id:1, nombre:'Malbec Reserva 750cc', sku:'MR-750', marca:'Bodega Norte', cat:'Vino tinto', bot:24, caj:7, upc:6, min:6},
+    {id:2, nombre:'Jägermeister 700cc', sku:'JAG-700', marca:'Jägermeister', cat:'Licor', bot:8, caj:2, upc:6, min:6, codigo:'4067700004263'},
+    {id:3, nombre:'Cinzano Rosso 950cc', sku:'CIN-950', marca:'Cinzano', cat:'Vermouth', bot:11, caj:3, upc:6, min:6},
+    {id:4, nombre:'Chandon Extra Brut 750cc', sku:'CHA-EB', marca:'Chandon', cat:'Espumante', bot:6, caj:1, upc:6, min:6},
+    {id:5, nombre:'Fernet Branca 750ml', sku:'FER-750', marca:'Branca', cat:'Licor', bot:2, caj:0, upc:6, min:6},
+    {id:6, nombre:'Cabernet Sauvignon 750cc', sku:'CAB-750', marca:'Bodega Norte', cat:'Vino tinto', bot:0, caj:0, upc:6, min:12},
+    {id:7, nombre:'Gancia Americano 950ml', sku:'GAN-950', marca:'Gancia', cat:'Vermouth', bot:14, caj:3, upc:6, min:12},
+    {id:8, nombre:'Campari 750ml', sku:'CAM-750', marca:'Campari', cat:'Aperitivo', bot:7, caj:1, upc:6, min:6},
+  ]
+};
+
+const historial = [
+  {tipo:'resta', producto:'Jägermeister 700cc', usuario:'Miranda', suc:'Rafaela', cant:2, unidad:'botellas', motivo:'Venta', ago:'hace 3 min'},
+  {tipo:'suma', producto:'Cinzano Rosso 950cc', usuario:'Martín', suc:'Esperanza', cant:3, unidad:'cajas', motivo:'Reposición', ago:'hace 24 min'},
+  {tipo:'resta', producto:'Cabernet Sauvignon 750cc', usuario:'Miranda', suc:'Rafaela', cant:1, unidad:'botella', motivo:'Rotura', ago:'hace 1 h'},
+  {tipo:'import', producto:'12 productos', usuario:'Admin', suc:'Esperanza', cant:1, unidad:'lote', motivo:'Importación desde Excel', ago:'hace 4 h'},
+  {tipo:'suma', producto:'Chandon Extra Brut', usuario:'Martín', suc:'Esperanza', cant:6, unidad:'cajas', motivo:'Compra', ago:'ayer'},
+  {tipo:'ajuste', producto:'Fernet Branca 750ml', usuario:'Admin', suc:'Rafaela', cant:1, unidad:'botella', motivo:'Ajuste de inventario', ago:'ayer'},
+  {tipo:'resta', producto:'Campari 750ml', usuario:'Miranda', suc:'Rafaela', cant:1, unidad:'botella', motivo:'Degustación', ago:'hace 2 días'},
+];
+
+// === STATE ===
+let sucActual = 'esperanza';
+let modalProd = null;
+let modalModo = 'suma';
+let unidadActual = 'botella';
+
+const motivosSuma = ['Compra','Reposición','Ajuste','Devolución','Traslado','Otro'];
+const motivosResta = ['Venta','Rotura','Degustación','Traslado','Ajuste','Otro'];
+
+// === HELPERS ===
+const total = p => p.bot + p.caj * p.upc;
+const estado = p => {
+  const t = total(p);
+  if (t === 0) return {label:'Sin stock', clase:'danger', estado:'sin_stock'};
+  if (t <= p.min) return {label:'Crítico', clase:'warn', estado:'critico'};
+  return {label:'OK', clase:'ok', estado:'ok'};
+};
+
+// === RENDER ===
+function renderStats() {
+  const items = stocks[sucActual];
+  const totU = items.reduce((s,p)=>s+total(p),0);
+  const conCod = items.filter(p=>p.codigo).length;
+  const crit = items.filter(p=>estado(p).estado==='critico').length;
+  const sin = items.filter(p=>estado(p).estado==='sin_stock').length;
+
+  const cards = [
+    {label:'Unidades totales', value:totU.toLocaleString('es-AR'), icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>'},
+    {label:'Productos', value:items.length, icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>'},
+    {label:'Con código', value:conCod, icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="6" x2="6" y2="18"/><line x1="10" y1="6" x2="10" y2="18"/><line x1="14" y1="6" x2="14" y2="18"/><line x1="18" y1="6" x2="18" y2="18"/></svg>'},
+    {label:'Críticos', value:crit, tone:'warn', icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'},
+    {label:'Sin stock', value:sin, tone:'danger', icon:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'},
+  ];
+
+  document.getElementById('stats-grid').innerHTML = cards.map(c=>`
+    <div class="stat">
+      <div class="stat-ic ${c.tone||''}">${c.icon}</div>
+      <div>
+        <div class="stat-label">${c.label}</div>
+        <div class="stat-value">${c.value}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderList() {
+  const q = document.getElementById('search').value.toLowerCase().trim();
+  const items = stocks[sucActual].filter(p => {
+    if (!q) return true;
+    return [p.nombre,p.sku,p.marca,p.cat,p.codigo].filter(Boolean).some(v=>v.toLowerCase().includes(q));
+  });
+
+  if (items.length === 0) {
+    document.getElementById('list').innerHTML = `<p style="text-align:center;color:var(--ink-500);padding:40px 0;font-size:14px">No hay productos que coincidan.</p>`;
+    return;
+  }
+
+  document.getElementById('list').innerHTML = items.map(p => {
+    const e = estado(p);
+    return `
+      <article class="product">
+        <div class="product-head">
+          <div style="min-width:0;flex:1">
+            <div class="product-name">${p.nombre}</div>
+            <div class="product-meta">${[p.sku,p.marca,p.cat].filter(Boolean).join(' · ')}</div>
+          </div>
+          <span class="chip ${e.clase}">${e.label}</span>
+        </div>
+        <div class="product-stats">
+          <div class="ps-cell"><div class="ps-label">Botellas</div><div class="ps-value">${p.bot}</div></div>
+          <div class="ps-cell"><div class="ps-label">Cajas</div><div class="ps-value">${p.caj}</div></div>
+          <div class="ps-cell"><div class="ps-label">Total unid.</div><div class="ps-value">${total(p)}</div></div>
+        </div>
+        <div class="product-upc">${p.upc} unid/caja</div>
+        <div class="product-actions">
+          <button class="btn btn-primary" onclick="abrirModal(${p.id},'suma')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Sumar
+          </button>
+          <button class="btn btn-secondary" onclick="abrirModal(${p.id},'resta')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Restar
+          </button>
+        </div>
+        <div class="product-actions-2">
+          <button class="btn btn-ghost" onclick="toast('En la app real: editar producto')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Editar
+          </button>
+          <button class="btn btn-ghost" onclick="toast('En la app real: asignar código de barra')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><line x1="6" y1="6" x2="6" y2="18"/><line x1="10" y1="6" x2="10" y2="18"/></svg>
+            ${p.codigo ? 'Reasignar' : 'Asignar'} código
+          </button>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderHistorial() {
+  const ic = {
+    suma:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+    resta:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
+    ajuste:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+    import:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+  };
+  const sign = {suma:'+',resta:'−',ajuste:'±',import:'+'};
+  const label = {suma:'Sumó',resta:'Restó',ajuste:'Ajustó',import:'Importó'};
+
+  document.getElementById('hist-list').innerHTML = historial.map(r=>`
+    <div class="hist-item">
+      <div class="hist-ic ${r.tipo}">${ic[r.tipo]}</div>
+      <div style="min-width:0;flex:1">
+        <div class="hist-prod">${r.producto}</div>
+        <div class="hist-meta">${r.usuario} · ${r.suc} · ${r.ago}</div>
+        <div class="hist-detail"><strong>${label[r.tipo]}</strong> ${sign[r.tipo]}${r.cant} ${r.unidad} · ${r.motivo}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// === NAV ===
+function irA(screen) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+screen).classList.add('active');
+  document.querySelectorAll('nav.bottom button[id^="n-"]').forEach(b=>b.classList.remove('active'));
+  const nav = document.getElementById('n-'+screen);
+  if (nav) nav.classList.add('active');
+  if (screen === 'historial') renderHistorial();
+  window.scrollTo(0,0);
+}
+
+function cambiarSucursal(s) {
+  sucActual = s;
+  document.getElementById('b-esperanza').classList.toggle('active', s==='esperanza');
+  document.getElementById('b-rafaela').classList.toggle('active', s==='rafaela');
+  renderStats();
+  renderList();
+}
+
+function cerrarSesion() {
+  if (confirm('¿Cerrar sesión? (es una demo, no pasa nada)')) {
+    irA('login');
+    document.querySelector('nav.bottom').style.display = 'none';
+  }
+}
+
+function entrar() {
+  irA('dashboard');
+  document.querySelector('nav.bottom').style.display = 'block';
+  toast('Bienvenido, Miranda', 'success');
+}
+
+// === MODAL ===
+function abrirModal(id, modo) {
+  modalProd = stocks[sucActual].find(p=>p.id===id);
+  modalModo = modo;
+  unidadActual = 'botella';
+
+  document.getElementById('modal-title').textContent = modo === 'suma' ? 'Sumar stock' : 'Restar stock';
+  document.getElementById('modal-prod').textContent = modalProd.nombre;
+  document.getElementById('modal-suc').textContent = 'Los Cortesanos ' + (sucActual==='esperanza'?'Esperanza':'Rafaela');
+  document.getElementById('u-botella').classList.add('active');
+  document.getElementById('u-caja').classList.remove('active');
+  document.getElementById('cantidad').value = 1;
+
+  const motivos = modo === 'suma' ? motivosSuma : motivosResta;
+  document.getElementById('motivo').innerHTML = motivos.map(m=>`<option>${m}</option>`).join('');
+
+  const btn = document.getElementById('confirm-btn');
+  btn.className = 'btn ' + (modo === 'suma' ? 'btn-primary' : 'btn-danger');
+  btn.textContent = 'Confirmar';
+
+  actualizarHint();
+  document.getElementById('scrim').classList.add('open');
+}
+
+function cerrarModal() {
+  document.getElementById('scrim').classList.remove('open');
+}
+
+function elegirUnidad(u) {
+  unidadActual = u;
+  document.getElementById('u-botella').classList.toggle('active', u==='botella');
+  document.getElementById('u-caja').classList.toggle('active', u==='caja');
+  actualizarHint();
+}
+
+function cant(delta) {
+  const inp = document.getElementById('cantidad');
+  inp.value = Math.max(1, parseInt(inp.value||'1') + delta);
+  actualizarHint();
+}
+
+function actualizarHint() {
+  if (!modalProd) return;
+  const cant = parseInt(document.getElementById('cantidad').value||'1');
+  const hint = document.getElementById('cant-hint');
+  if (unidadActual === 'caja') {
+    hint.textContent = `Equivale a ${cant * modalProd.upc} botellas`;
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function confirmarMov() {
+  const cant = parseInt(document.getElementById('cantidad').value||'1');
+  const motivo = document.getElementById('motivo').value;
+  const signo = modalModo === 'suma' ? 1 : -1;
+
+  if (unidadActual === 'botella') {
+    if (modalModo === 'resta' && modalProd.bot < cant) {
+      toast('Stock insuficiente', 'error');
+      return;
+    }
+    modalProd.bot += signo * cant;
+  } else {
+    if (modalModo === 'resta' && modalProd.caj < cant) {
+      toast('Stock insuficiente', 'error');
+      return;
+    }
+    modalProd.caj += signo * cant;
+  }
+
+  cerrarModal();
+  renderStats();
+  renderList();
+  toast(`${modalModo === 'suma' ? 'Sumaste' : 'Restaste'} ${cant} ${unidadActual}${cant>1?'s':''} · ${motivo}`, 'success');
+}
+
+// === TOAST ===
+let toastTimer = null;
+function toast(msg, tipo='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast open ' + tipo;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('open'), 2200);
+}
+
+// === SIMULAR ESCANEO ===
+function simularEscaneo() {
+  const prod = stocks[sucActual].find(p=>p.codigo);
+  if (!prod) { toast('Producto no encontrado','error'); return; }
+  irA('dashboard');
+  setTimeout(()=>{
+    abrirModal(prod.id, 'resta');
+    toast('Código detectado · Jägermeister 700cc', 'success');
+  }, 250);
+}
+
+// === INIT ===
+renderStats();
+renderList();
+</script>
+</body>
+</html>
