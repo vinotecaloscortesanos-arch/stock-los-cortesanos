@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
 import { toast } from "sonner";
 import type { Product } from "@/types/db";
-import { Trash2 } from "lucide-react";
+import { ArchiveX, RotateCcw } from "lucide-react";
 import { useProfile } from "@/hooks/useProfile";
 
 export default function EditarProductoPage({ params }: { params: { id: string } }) {
@@ -39,17 +39,37 @@ export default function EditarProductoPage({ params }: { params: { id: string } 
     toast.success("Guardado");
   }
 
-  async function eliminar() {
-    if (!confirm("¿Eliminar producto definitivamente? Quedará el historial.")) return;
-    const { error } = await sb.from("products").delete().eq("id", p!.id);
+  // Soft delete: marca el producto como inactivo.
+  // No se borra de la base — el historial de movimientos sigue intacto.
+  async function desactivar() {
+    if (!confirm("¿Desactivar este producto? Dejará de aparecer en el listado y en el escáner. El historial se conserva. Podés reactivarlo después si querés.")) return;
+    setSaving(true);
+    const { error } = await sb.from("products").update({ activo: false }).eq("id", p!.id);
+    setSaving(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("Producto eliminado");
+    toast.success("Producto desactivado");
     router.replace("/dashboard");
   }
+
+  async function reactivar() {
+    setSaving(true);
+    const { error } = await sb.from("products").update({ activo: true }).eq("id", p!.id);
+    setSaving(false);
+    if (error) { toast.error(error.message); return; }
+    setP({ ...p!, activo: true });
+    toast.success("Producto reactivado");
+  }
+
+  const puedeDesactivar = profile?.rol === "admin" || profile?.rol === "encargado";
 
   return (
     <div className="px-5 pt-4 pb-8">
       <h1 className="font-display text-2xl">Editar producto</h1>
+      {!p.activo && (
+        <p className="mt-2 text-sm bg-warn/10 text-warn rounded-xl px-3 py-2">
+          Este producto está desactivado. No aparece en el listado ni en el escáner.
+        </p>
+      )}
 
       <div className="card p-4 mt-4 space-y-4">
         <Field label="Nombre"          val={p.nombre ?? ""}        onChange={v => set("nombre", v)}/>
@@ -67,9 +87,14 @@ export default function EditarProductoPage({ params }: { params: { id: string } 
           {saving ? "Guardando…" : "Guardar cambios"}
         </button>
 
-        {profile?.rol === "admin" && (
-          <button onClick={eliminar} className="btn-danger w-full">
-            <Trash2 size={16}/> Eliminar producto
+        {puedeDesactivar && p.activo && (
+          <button onClick={desactivar} disabled={saving} className="btn-danger w-full">
+            <ArchiveX size={16}/> Desactivar producto
+          </button>
+        )}
+        {puedeDesactivar && !p.activo && (
+          <button onClick={reactivar} disabled={saving} className="btn-secondary w-full">
+            <RotateCcw size={16}/> Reactivar producto
           </button>
         )}
       </div>
@@ -93,3 +118,4 @@ function NumField({ label, val, onChange, min = 0 }: { label: string; val: numbe
     </div>
   );
 }
+// a
